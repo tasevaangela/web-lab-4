@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Workshop Form</title>
+    <style>
+        body {
+            width: 800px;
+            margin: auto;
+            font-family: Arial, sans-serif;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input, select {
+            padding: 8px;
+            width: 300px;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 8px 15px;
+        }
+    </style>
+</head>
+<body>
+
+<h1 th:text="${workshop != null ? 'Edit Workshop' : 'Add Workshop'}">
+    Workshop Form
+</h1>
+
+<form th:action="${workshop != null}
+        ? @{/workshops/edit/{id}(id=${workshop.id})}
+        : @{/workshops/add}"
+      method="POST">
+
+    <label>Title:</label>
+    <input type="text" name="title"
+           th:value="${workshop != null ? workshop.title : ''}"
+           required>
+
+    <label>Category:</label>
+    <input type="text" name="category"
+           th:value="${workshop != null ? workshop.category : ''}"
+           required>
+
+    <label>Price:</label>
+    <input type="number" name="price"
+           min="0" step="0.01"
+           th:value="${workshop != null ? workshop.price : ''}"
+           required>
+
+    <label>Capacity:</label>
+    <input type="number" name="capacity"
+           min="0"
+           th:value="${workshop != null ? workshop.capacity : ''}"
+           required>
+
+    <label>Instructor:</label>
+    <select name="instructorId" required>
+        <option value="">Select instructor</option>
+
+        <option th:each="instructor : ${instructors}"
+                th:value="${instructor.id}"
+                th:text="${instructor.name + ' ' + instructor.surname}"
+                th:selected="${workshop != null and workshop.instructor.id == instructor.id}">
+        </option>
+    </select>
+
+    <br>
+    <button type="submit">Save Workshop</button>
+</form>
+
+<br>
+<a href="/workshops">Back to workshops</a>
+
+</body>
+</html>

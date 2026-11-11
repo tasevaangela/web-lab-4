@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <title>Workshop Registration</title>
+
+    <style>
+        body {
+            width: 900px;
+            margin: auto;
+            font-family: Arial, sans-serif;
+        }
+
+        h1, h2 {
+            color: #333;
+        }
+
+        form {
+            margin-top: 20px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        button, input[type="submit"] {
+            padding: 7px 12px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+        }
+
+        .actions form {
+            display: inline;
+            margin: 0;
+        }
+
+        .add-button {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px;
+            background-color: #e8e8e8;
+            color: black;
+            text-decoration: none;
+            border: 1px solid #aaa;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>Welcome to our Workshop Registration App</h1>
+</header>
+
+<main>
+
+    <p th:if="${errorMessage != null}"
+       class="error"
+       th:text="${errorMessage}">
+    </p>
+
+    <!-- Search workshops -->
+    <form action="/workshops" method="GET">
+        <h2>Search workshops:</h2>
+
+        <label>Title or category contains:</label>
+        <input type="text" name="text">
+
+        <label>Max price:</label>
+        <input type="number" name="maxPrice" min="0" step="0.01">
+
+        <input type="submit" value="Search">
+    </form>
+
+    <!-- Add workshop -->
+    <a href="/workshops/workshop-form" class="add-button">
+        Add New Workshop
+    </a>
+
+    <!-- Workshop list -->
+    <h2>Available workshops:</h2>
+
+    <table>
+        <thead>
+        <tr>
+            <th>Select</th>
+            <th>Title</th>
+            <th>Category</th>
+            <th>Price</th>
+            <th>Free seats</th>
+            <th>Instructor</th>
+            <th>Actions</th>
+        </tr>
+        </thead>
+
+        <tbody>
+        <tr th:each="workshop : ${workshops}">
+
+            <td>
+                <input type="radio"
+                       form="registrationForm"
+                       name="workshopTitle"
+                       th:value="${workshop.title}"
+                       th:disabled="${workshop.capacity == 0}"
+                       required>
+            </td>
+
+            <td th:text="${workshop.title}"></td>
+            <td th:text="${workshop.category}"></td>
+            <td th:text="${workshop.price + ' MKD'}"></td>
+            <td th:text="${workshop.capacity}"></td>
+            <td th:text="${workshop.instructor.name + ' ' + workshop.instructor.surname}"></td>
+
+            <td class="actions">
+                <a th:href="@{/workshops/workshop-form/{id}(id=${workshop.id})}">
+                    <button type="button">Edit</button>
+                </a>
+
+                <form th:action="@{/workshops/delete/{id}(id=${workshop.id})}"
+                      method="POST">
+                    <button type="submit">Delete</button>
+                </form>
+            </td>
+
+        </tr>
+        </tbody>
+    </table>
+
+    <!-- Registration form -->
+    <form id="registrationForm" action="/registration" method="POST">
+
+        <h2>Enter your information:</h2>
+
+        <label>Your Name:</label>
+        <input type="text" name="participantName" required>
+        <br><br>
+
+        <label>Your Email:</label>
+        <input type="email" name="participantEmail" required>
+        <br><br>
+
+        <h2>Choose number of seats:</h2>
+        <input type="number" name="numSeats" min="1" required>
+        <br><br>
+
+        <input type="submit" value="Register">
+
+    </form>
+
+</main>
+
+</body>
+</html>

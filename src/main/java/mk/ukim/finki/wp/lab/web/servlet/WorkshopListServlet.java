@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import mk.ukim.finki.wp.lab.model.Workshop;
 import mk.ukim.finki.wp.lab.service.WorkshopService;
+import mk.ukim.finki.wp.lab.service.InstructorService;
 import org.springframework.web.context.WebApplicationContext;
 import org.thymeleaf.context.WebContext;
 import org.thymeleaf.spring6.SpringTemplateEngine;
@@ -20,6 +21,7 @@ import java.util.List;
 public class WorkshopListServlet extends HttpServlet {
 
     private WorkshopService workshopService;
+    private InstructorService instructorService;
     private SpringTemplateEngine templateEngine;
 
     @Override
@@ -36,6 +38,7 @@ public class WorkshopListServlet extends HttpServlet {
         }
 
         workshopService = context.getBean(WorkshopService.class);
+        instructorService = context.getBean(InstructorService.class);
         templateEngine = context.getBean(SpringTemplateEngine.class);
     }
 
@@ -83,6 +86,7 @@ public class WorkshopListServlet extends HttpServlet {
         WebContext webContext = new WebContext(exchange);
 
         webContext.setVariable("workshops", workshops);
+        webContext.setVariable("instructors", instructorService.findAll());
         webContext.setVariable(
                 "errorMessage",
                 request.getParameter("errorMessage")

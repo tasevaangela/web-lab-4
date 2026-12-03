@@ -20,4 +20,6 @@ public interface WorkshopService {
                     Integer capacity, Long instructorId);
 
     void deleteById(Long id);
+
+    List<Workshop> findAllByInstructor(Long instructorId);
 }

@@ -17,7 +17,11 @@ import java.io.IOException;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-@WebServlet(name = "registrationServlet", urlPatterns = "/servlet/registration")
+@WebServlet(
+        name = "registrationServlet",
+        urlPatterns = "/servlet/registration",
+        loadOnStartup = 1
+)
 public class RegistrationServlet extends HttpServlet {
 
     private RegistrationService registrationService;
@@ -42,63 +46,60 @@ public class RegistrationServlet extends HttpServlet {
 
     @Override
     protected void doPost(
-            HttpServletRequest req,
-            HttpServletResponse resp
+            HttpServletRequest request,
+            HttpServletResponse response
     ) throws ServletException, IOException {
 
-        req.setCharacterEncoding("UTF-8");
-        resp.setContentType("text/html;charset=UTF-8");
+        request.setCharacterEncoding("UTF-8");
+        response.setContentType("text/html;charset=UTF-8");
 
-        String workshopTitle = req.getParameter("workshopTitle");
-        String participantName = req.getParameter("participantName");
-        String participantEmail = req.getParameter("participantEmail");
-        String seatsParameter = req.getParameter("numSeats");
+        String workshopTitle = request.getParameter("workshopTitle");
+        String participantName = request.getParameter("participantName");
+        String participantEmail = request.getParameter("participantEmail");
+        String numSeatsParameter = request.getParameter("numSeats");
 
         try {
-            int numberOfSeats = Integer.parseInt(seatsParameter);
+            int numSeats = Integer.parseInt(numSeatsParameter);
 
             Registration registration = registrationService.register(
                     workshopTitle,
                     participantName,
                     participantEmail,
-                    numberOfSeats
+                    numSeats
             );
+
+            String clientIp = request.getRemoteAddr();
+            String userAgent = request.getHeader("User-Agent");
 
             JakartaServletWebApplication application =
                     JakartaServletWebApplication.buildApplication(
                             getServletContext()
                     );
 
-            IWebExchange exchange = application.buildExchange(req, resp);
+            IWebExchange exchange = application.buildExchange(request, response);
             WebContext webContext = new WebContext(exchange);
 
             webContext.setVariable("registration", registration);
-            webContext.setVariable("participantName", registration.getParticipantName());
-            webContext.setVariable("participantEmail", registration.getParticipantEmail());
-            webContext.setVariable("workshopTitle", registration.getWorkshopTitle());
-            webContext.setVariable("numberOfSeats", registration.getNumberOfSeats());
-            webContext.setVariable("clientIp", req.getRemoteAddr());
-            webContext.setVariable("browser", req.getHeader("User-Agent"));
+            webContext.setVariable("clientIp", clientIp);
+            webContext.setVariable("userAgent", userAgent);
 
             templateEngine.process(
                     "registrationConfirmation",
                     webContext,
-                    resp.getWriter()
+                    response.getWriter()
             );
 
-        } catch (IllegalArgumentException e) {
-            String message = e.getMessage();
+        } catch (IllegalArgumentException exception) {
+            String message = exception.getMessage();
 
             if (message == null || message.isBlank()) {
-                message = "Invalid registration details.";
+                message = "Invalid registration information";
             }
 
-            String encodedMessage = URLEncoder.encode(
-                    message,
-                    StandardCharsets.UTF_8
+            response.sendRedirect(
+                    "/servlet/workshops?errorMessage="
+                            + URLEncoder.encode(message, StandardCharsets.UTF_8)
             );
-
-            resp.sendRedirect("/servlet/workshops?errorMessage=" + encodedMessage);
         }
     }
 }

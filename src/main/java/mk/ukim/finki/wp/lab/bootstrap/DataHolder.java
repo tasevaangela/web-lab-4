@@ -1,47 +1,94 @@
-
 package mk.ukim.finki.wp.lab.bootstrap;
 
 import jakarta.annotation.PostConstruct;
 import mk.ukim.finki.wp.lab.model.Instructor;
-import mk.ukim.finki.wp.lab.model.Registration;
 import mk.ukim.finki.wp.lab.model.Workshop;
+import mk.ukim.finki.wp.lab.repository.InstructorRepository;
+import mk.ukim.finki.wp.lab.repository.WorkshopRepository;
 import org.springframework.stereotype.Component;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 @Component
 public class DataHolder {
 
-    public static List<Workshop> workshops = null;
-    public static List<Instructor> instructors = null;
-    public static List<Registration> registrations = null;
+    private final InstructorRepository instructorRepository;
+    private final WorkshopRepository workshopRepository;
 
+    public DataHolder(InstructorRepository instructorRepository,
+                      WorkshopRepository workshopRepository) {
+        this.instructorRepository = instructorRepository;
+        this.workshopRepository = workshopRepository;
+    }
 
-@PostConstruct
-public void init() {
+    @PostConstruct
+    public void init() {
 
-    instructors = new ArrayList<>(Arrays.asList(
-            new Instructor(1L, "John", "Smith", "john@gmail.com", "Java Programming"),
-            new Instructor(2L, "Emily", "Johnson", "emily@gmail.com", "Web Development"),
-            new Instructor(3L, "David", "Brown", "david@gmail.com", "Databases")
-    ));
+        if (instructorRepository.count() == 0) {
 
-    workshops = new ArrayList<>(Arrays.asList(
-            new Workshop(1L, "Java Basics", "Programming", 250, 20, instructors.get(0)),
-            new Workshop(2L, "Spring Boot", "Programming", 350, 15, instructors.get(0)),
-            new Workshop(3L, "Web Development", "Web", 300, 10, instructors.get(1)),
-            new Workshop(4L, "Database Fundamentals", "Database", 200, 25, instructors.get(2)),
-            new Workshop(5L, "Python for Beginners", "Programming", 220, 18, instructors.get(0)),
-            new Workshop(6L, "HTML and CSS", "Web", 15.0, 300, instructors.get(1)),
-            new Workshop(7L, "JavaScript Essentials", "Web", 280, 12, instructors.get(1)),
-            new Workshop(8L, "Software Testing", "Testing", 240, 8, instructors.get(2)),
-            new Workshop(9L, "Cloud Computing", "Cloud", 400, 0, instructors.get(2)),
-            new Workshop(10L, "Cybersecurity Basics", "Security", 320, 14, instructors.get(2))
-    ));
+            Instructor instructor1 = new Instructor();
+            instructor1.setName("John");
+            instructor1.setSurname("Smith");
+            instructor1.setEmail("john@gmail.com");
+            instructor1.setExpertise("Java Programming");
 
-    registrations = new ArrayList<>();
-}
+            Instructor instructor2 = new Instructor();
+            instructor2.setName("Emily");
+            instructor2.setSurname("Johnson");
+            instructor2.setEmail("emily@gmail.com");
+            instructor2.setExpertise("Web Development");
 
+            Instructor instructor3 = new Instructor();
+            instructor3.setName("David");
+            instructor3.setSurname("Brown");
+            instructor3.setEmail("david@gmail.com");
+            instructor3.setExpertise("Databases");
+
+            instructorRepository.save(instructor1);
+            instructorRepository.save(instructor2);
+            instructorRepository.save(instructor3);
+        }
+
+        if (workshopRepository.count() == 0) {
+
+            List<Instructor> instructors = instructorRepository.findAll();
+
+            Instructor john = instructors.stream()
+                    .filter(i -> i.getEmail().equals("john@gmail.com"))
+                    .findFirst()
+                    .orElseThrow();
+
+            Instructor emily = instructors.stream()
+                    .filter(i -> i.getEmail().equals("emily@gmail.com"))
+                    .findFirst()
+                    .orElseThrow();
+
+            Instructor david = instructors.stream()
+                    .filter(i -> i.getEmail().equals("david@gmail.com"))
+                    .findFirst()
+                    .orElseThrow();
+
+            Workshop w1 = new Workshop(null, "Java Basics", "Programming", 250, 20, john);
+            Workshop w2 = new Workshop(null, "Spring Boot", "Programming", 350, 15, john);
+            Workshop w3 = new Workshop(null, "Web Development", "Web", 300, 10, emily);
+            Workshop w4 = new Workshop(null, "Database Fundamentals", "Database", 200, 25, david);
+            Workshop w5 = new Workshop(null, "Python for Beginners", "Programming", 220, 18, john);
+            Workshop w6 = new Workshop(null, "HTML and CSS", "Web", 15.0, 300, emily);
+            Workshop w7 = new Workshop(null, "JavaScript Essentials", "Web", 280, 12, emily);
+            Workshop w8 = new Workshop(null, "Software Testing", "Testing", 240, 8, david);
+            Workshop w9 = new Workshop(null, "Cloud Computing", "Cloud", 400, 0, david);
+            Workshop w10 = new Workshop(null, "Cybersecurity Basics", "Security", 320, 14, david);
+
+            workshopRepository.save(w1);
+            workshopRepository.save(w2);
+            workshopRepository.save(w3);
+            workshopRepository.save(w4);
+            workshopRepository.save(w5);
+            workshopRepository.save(w6);
+            workshopRepository.save(w7);
+            workshopRepository.save(w8);
+            workshopRepository.save(w9);
+            workshopRepository.save(w10);
+        }
+    }
 }

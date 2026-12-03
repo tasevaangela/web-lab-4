@@ -29,7 +29,21 @@ public class WorkshopServiceImpl implements WorkshopService {
 
     @Override
     public List<Workshop> search(String text, Double maxPrice) {
-        return workshopRepository.search(text, maxPrice);
+
+        String searchText = text == null ? "" : text.trim().toLowerCase();
+
+        return workshopRepository.findAll().stream()
+                .filter(workshop ->
+                        searchText.isEmpty()
+                                || (workshop.getTitle() != null
+                                && workshop.getTitle().toLowerCase().contains(searchText))
+                                || (workshop.getCategory() != null
+                                && workshop.getCategory().toLowerCase().contains(searchText))
+                )
+                .filter(workshop ->
+                        maxPrice == null || workshop.getPrice() <= maxPrice
+                )
+                .toList();
     }
 
     @Override
@@ -80,6 +94,11 @@ public class WorkshopServiceImpl implements WorkshopService {
     @Override
     public void deleteById(Long id) {
         workshopRepository.deleteById(id);
+    }
+
+    @Override
+    public List<Workshop> findAllByInstructor(Long instructorId) {
+        return workshopRepository.findAllByInstructor_Id(instructorId);
     }
 
     private void validateWorkshop(String title, String category,

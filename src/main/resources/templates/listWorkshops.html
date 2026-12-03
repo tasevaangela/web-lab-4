@@ -87,6 +87,25 @@
         <input type="submit" value="Search">
     </form>
 
+    <!-- Filter workshops by instructor -->
+    <form action="/workshops" method="GET">
+        <h2>Filter by instructor:</h2>
+
+        <label for="instructorId">Choose instructor:</label>
+
+        <select name="instructorId" id="instructorId">
+            <option value="">All instructors</option>
+
+            <option th:each="instructor : ${instructors}"
+                    th:value="${instructor.id}"
+                    th:text="${instructor.name + ' ' + instructor.surname}"
+                    th:selected="${selectedInstructorId != null and selectedInstructorId == instructor.id}">
+            </option>
+        </select>
+
+        <input type="submit" value="Filter">
+    </form>
+
     <!-- Add workshop -->
     <a href="/workshops/workshop-form" class="add-button">
         Add New Workshop

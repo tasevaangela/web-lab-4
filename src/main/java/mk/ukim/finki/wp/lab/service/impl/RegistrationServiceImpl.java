@@ -6,38 +6,51 @@ import mk.ukim.finki.wp.lab.repository.RegistrationRepository;
 import mk.ukim.finki.wp.lab.repository.WorkshopRepository;
 import mk.ukim.finki.wp.lab.service.RegistrationService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class RegistrationServiceImpl implements RegistrationService {
 
-	private final RegistrationRepository registrationRepository;
-	private final WorkshopRepository workshopRepository;
+    private final RegistrationRepository registrationRepository;
+    private final WorkshopRepository workshopRepository;
 
-	public RegistrationServiceImpl(RegistrationRepository registrationRepository,
-			WorkshopRepository workshopRepository) {
-		this.registrationRepository = registrationRepository;
-		this.workshopRepository = workshopRepository;
-	}
+    public RegistrationServiceImpl(RegistrationRepository registrationRepository,
+                                   WorkshopRepository workshopRepository) {
+        this.registrationRepository = registrationRepository;
+        this.workshopRepository = workshopRepository;
+    }
 
-	@Override
-	public Registration register(String workshopTitle, String participantName, String participantEmail,
-			int numberOfSeats) {
+    @Override
+    @Transactional
+    public Registration register(String workshopTitle, String participantName,
+                                 String participantEmail, int numberOfSeats) {
 
-		if (workshopTitle == null || workshopTitle.isBlank() || participantName == null || participantName.isBlank()
-				|| participantEmail == null || participantEmail.isBlank() || numberOfSeats < 1) {
-			throw new IllegalArgumentException();
-		}
+        if (workshopTitle == null || workshopTitle.isBlank()
+                || participantName == null || participantName.isBlank()
+                || participantEmail == null || participantEmail.isBlank()
+                || numberOfSeats < 1) {
+            throw new IllegalArgumentException();
+        }
 
-		Workshop workshop = workshopRepository.findByTitle(workshopTitle).orElseThrow(IllegalArgumentException::new);
+        Workshop workshop = workshopRepository.findByTitle(workshopTitle)
+                .orElseThrow(IllegalArgumentException::new);
 
-		if (numberOfSeats > workshop.getCapacity()) {
-			throw new IllegalArgumentException("Not enough free seats");
-		}
+        if (numberOfSeats > workshop.getCapacity()) {
+            throw new IllegalArgumentException("Not enough free seats");
+        }
 
-		workshop.setCapacity(workshop.getCapacity() - numberOfSeats);
+        workshop.setCapacity(workshop.getCapacity() - numberOfSeats);
 
-		Registration registration = new Registration(workshopTitle, participantName, participantEmail, numberOfSeats);
+        workshopRepository.save(workshop);
 
-		return registrationRepository.save(registration);
-	}
+        Registration registration = new Registration(
+                null,
+                workshop,
+                participantName,
+                participantEmail,
+                numberOfSeats
+        );
+
+        return registrationRepository.save(registration);
+    }
 }

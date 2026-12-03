@@ -33,6 +33,7 @@ public class WorkshopController {
             @RequestParam(required = false) String text,
             @RequestParam(required = false) Double maxPrice,
             @RequestParam(required = false) String errorMessage,
+            @RequestParam(required = false) Long instructorId,
             Model model) {
 
         if (text != null && text.isBlank()) {
@@ -41,7 +42,9 @@ public class WorkshopController {
 
         List<Workshop> workshops;
 
-        if (text != null || maxPrice != null) {
+        if (instructorId != null) {
+            workshops = workshopService.findAllByInstructor(instructorId);
+        } else if (text != null || maxPrice != null) {
             workshops = workshopService.search(text, maxPrice);
         } else {
             workshops = workshopService.listAll();
@@ -49,6 +52,7 @@ public class WorkshopController {
 
         model.addAttribute("workshops", workshops);
         model.addAttribute("instructors", instructorService.findAll());
+        model.addAttribute("selectedInstructorId", instructorId);
 
         if (errorMessage != null) {
             model.addAttribute("errorMessage", errorMessage);

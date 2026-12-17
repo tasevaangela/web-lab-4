@@ -22,4 +22,6 @@ public interface WorkshopService {
     void deleteById(Long id);
 
     List<Workshop> findAllByInstructor(Long instructorId);
+
+    boolean canEdit(Long workshopId, String username, boolean isAdmin);
 }

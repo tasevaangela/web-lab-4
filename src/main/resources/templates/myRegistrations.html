@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>My Registrations</title>
+    <style>
+        body {
+            width: 900px;
+            margin: auto;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        button {
+            padding: 7px 12px;
+            cursor: pointer;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .empty-message {
+            margin-top: 25px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <p>
+        Logged in as:
+        <strong sec:authentication="name"></strong>
+    </p>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
+</div>
+
+<h1>My Registrations</h1>
+
+<a th:href="@{/workshops}">Back to Workshops</a>
+
+<div th:if="${#lists.isEmpty(registrations)}" class="empty-message">
+    <p>You have no registrations yet.</p>
+</div>
+
+<table th:unless="${#lists.isEmpty(registrations)}">
+    <thead>
+    <tr>
+        <th>Workshop</th>
+        <th>Instructor</th>
+        <th>Number of Seats</th>
+        <th>Total Price</th>
+        <th>Action</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="registration : ${registrations}">
+        <td th:text="${registration.workshop.title}"></td>
+
+        <td th:text="${registration.workshop.instructor.name + ' ' +
+                      registration.workshop.instructor.surname}"></td>
+
+        <td th:text="${registration.numberOfSeats}"></td>
+
+        <td th:text="${registration.workshop.price * registration.numberOfSeats}"></td>
+
+        <td>
+            <form th:action="@{/my-registrations/{id}/cancel(id=${registration.id})}"
+                  method="post">
+                <button type="submit">Cancel</button>
+            </form>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

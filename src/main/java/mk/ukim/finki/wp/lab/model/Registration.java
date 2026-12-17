@@ -24,6 +24,8 @@ public class Registration {
     @ManyToOne
     private Workshop workshop;
 
+    private String username;
+
     private String participantName;
     private String participantEmail;
     private int numberOfSeats;

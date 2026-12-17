@@ -1,5 +1,6 @@
 package mk.ukim.finki.wp.lab.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -29,6 +30,9 @@ public class Instructor {
     private String surname;
     private String email;
     private String expertise;
+
+    @Column(unique = true)
+    private String username;
 
     @OneToMany(mappedBy = "instructor")
     @ToString.Exclude

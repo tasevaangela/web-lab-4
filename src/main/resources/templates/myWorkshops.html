@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>My Workshops</title>
+    <style>
+        body {
+            width: 1000px;
+            margin: auto;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        button, .button {
+            padding: 7px 12px;
+            cursor: pointer;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .new-workshop {
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <p>
+        Logged in as:
+        <strong th:text="${username}"></strong>
+    </p>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
+</div>
+
+<h1>My Workshops</h1>
+
+<a th:href="@{/workshops}">All Workshops</a>
+
+<div class="new-workshop">
+    <a th:href="@{/workshops/workshop-form}">
+        <button type="button">Add New Workshop</button>
+    </a>
+</div>
+
+<div th:if="${#lists.isEmpty(workshops)}">
+    <p>You have not created any workshops yet.</p>
+</div>
+
+<table th:unless="${#lists.isEmpty(workshops)}">
+    <thead>
+    <tr>
+        <th>Title</th>
+        <th>Category</th>
+        <th>Price</th>
+        <th>Available Seats</th>
+        <th>Number of Registrations</th>
+        <th>Total Reserved Seats</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="item : ${workshops}">
+        <td th:text="${item.workshop.title}"></td>
+
+        <td th:text="${item.workshop.category}"></td>
+
+        <td th:text="${item.workshop.price}"></td>
+
+        <td th:text="${item.workshop.capacity}"></td>
+
+        <td th:text="${item.registrationCount}"></td>
+
+        <td th:text="${item.totalReservedSeats}"></td>
+
+        <td>
+            <div class="actions">
+                <a th:href="@{/workshops/workshop-form/{id}(id=${item.workshop.id})}">
+                    <button type="button">Edit</button>
+                </a>
+
+                <a th:href="@{/my-workshops/{id}/participants(id=${item.workshop.id})}">
+                    <button type="button">Participants</button>
+                </a>
+            </div>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

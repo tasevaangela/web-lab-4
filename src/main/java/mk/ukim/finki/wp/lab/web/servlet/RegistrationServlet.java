@@ -61,7 +61,10 @@ public class RegistrationServlet extends HttpServlet {
         try {
             int numSeats = Integer.parseInt(numSeatsParameter);
 
+            String username = request.getRemoteUser();
+
             Registration registration = registrationService.register(
+                    username,
                     workshopTitle,
                     participantName,
                     participantEmail,

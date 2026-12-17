@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Login - Workshop Registration</title>
+
+    <style>
+        body {
+            width: 400px;
+            margin: 80px auto;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            text-align: center;
+            color: #333;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+        }
+
+        input {
+            width: 100%;
+            padding: 10px;
+            margin-top: 5px;
+            box-sizing: border-box;
+        }
+
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 20px;
+            cursor: pointer;
+        }
+
+        .error {
+            color: red;
+            text-align: center;
+        }
+
+        .success {
+            color: green;
+            text-align: center;
+        }
+    </style>
+</head>
+
+<body>
+
+<h1>Workshop Registration</h1>
+<h2>Login</h2>
+
+<p th:if="${param.error}" class="error">
+    Invalid username or password!
+</p>
+
+<p th:if="${param.logout}" class="success">
+    You have successfully logged out!
+</p>
+
+<form th:action="@{/login}" method="POST">
+
+    <label for="username">Username:</label>
+    <input type="text"
+           id="username"
+           name="username"
+           required>
+
+    <label for="password">Password:</label>
+    <input type="password"
+           id="password"
+           name="password"
+           required>
+
+    <button type="submit">Login</button>
+
+</form>
+
+</body>
+</html>

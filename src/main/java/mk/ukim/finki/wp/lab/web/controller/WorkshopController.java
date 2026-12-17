@@ -1,8 +1,13 @@
 package mk.ukim.finki.wp.lab.web.controller;
 
+import jakarta.servlet.http.HttpServletRequest;
+import mk.ukim.finki.wp.lab.model.Instructor;
 import mk.ukim.finki.wp.lab.model.Workshop;
+import mk.ukim.finki.wp.lab.repository.InstructorRepository;
 import mk.ukim.finki.wp.lab.service.WorkshopService;
 import mk.ukim.finki.wp.lab.service.InstructorService;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
@@ -16,11 +21,14 @@ public class WorkshopController {
 
     private final WorkshopService workshopService;
     private final InstructorService instructorService;
+    private final InstructorRepository instructorRepository;
 
     public WorkshopController(WorkshopService workshopService,
-                              InstructorService instructorService) {
+                              InstructorService instructorService,
+                              InstructorRepository instructorRepository) {
         this.workshopService = workshopService;
         this.instructorService = instructorService;
+        this.instructorRepository = instructorRepository;
     }
 
     @GetMapping("/")
@@ -34,6 +42,7 @@ public class WorkshopController {
             @RequestParam(required = false) Double maxPrice,
             @RequestParam(required = false) String errorMessage,
             @RequestParam(required = false) Long instructorId,
+            HttpServletRequest request,
             Model model) {
 
         if (text != null && text.isBlank()) {
@@ -53,6 +62,7 @@ public class WorkshopController {
         model.addAttribute("workshops", workshops);
         model.addAttribute("instructors", instructorService.findAll());
         model.addAttribute("selectedInstructorId", instructorId);
+        model.addAttribute("currentUsername", request.getRemoteUser());
 
         if (errorMessage != null) {
             model.addAttribute("errorMessage", errorMessage);
@@ -62,23 +72,50 @@ public class WorkshopController {
     }
 
     @GetMapping("/workshops/workshop-form")
-    public String getAddWorkshopPage(Model model) {
-        model.addAttribute("instructors", instructorService.findAll());
+    public String getAddWorkshopPage(
+            HttpServletRequest request,
+            Model model) {
+
+        if (request.isUserInRole("INSTRUCTOR")) {
+            Instructor instructor = getLoggedInInstructor(request);
+            model.addAttribute("currentInstructor", instructor);
+        } else {
+            model.addAttribute("instructors", instructorService.findAll());
+        }
+
         return "workshop-form";
     }
 
     @GetMapping("/workshops/workshop-form/{id}")
-    public String getEditWorkshopForm(@PathVariable Long id, Model model) {
+    public String getEditWorkshopForm(
+            @PathVariable Long id,
+            HttpServletRequest request,
+            Model model) {
 
-        Workshop workshop = workshopService.findById(id)
-                .orElse(null);
+        boolean allowed = workshopService.canEdit(
+                id,
+                request.getRemoteUser(),
+                request.isUserInRole("ADMIN")
+        );
 
-        if (workshop == null) {
-            return "redirect:/workshops?errorMessage=WorkshopNotFound";
+        if (!allowed) {
+            throw new AccessDeniedException(
+                    "You are not allowed to edit this workshop."
+            );
         }
 
+        Workshop workshop = workshopService.findById(id)
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Workshop not found"));
+
         model.addAttribute("workshop", workshop);
-        model.addAttribute("instructors", instructorService.findAll());
+
+        if (request.isUserInRole("INSTRUCTOR")) {
+            Instructor instructor = getLoggedInInstructor(request);
+            model.addAttribute("currentInstructor", instructor);
+        } else {
+            model.addAttribute("instructors", instructorService.findAll());
+        }
 
         return "workshop-form";
     }
@@ -89,11 +126,23 @@ public class WorkshopController {
             @RequestParam String category,
             @RequestParam Double price,
             @RequestParam Integer capacity,
-            @RequestParam Long instructorId) {
+            @RequestParam(required = false) Long instructorId,
+            HttpServletRequest request) {
 
         try {
-            workshopService.create(title, category, price, capacity, instructorId);
+            Instructor instructor;
+
+            if (request.isUserInRole("INSTRUCTOR")) {
+                instructor = getLoggedInInstructor(request);
+                instructorId = instructor.getId();
+            }
+
+            workshopService.create(
+                    title, category, price, capacity, instructorId
+            );
+
             return "redirect:/workshops";
+
         } catch (IllegalArgumentException exception) {
             return "redirect:/workshops?errorMessage="
                     + URLEncoder.encode(exception.getMessage(), StandardCharsets.UTF_8);
@@ -107,22 +156,49 @@ public class WorkshopController {
             @RequestParam String category,
             @RequestParam Double price,
             @RequestParam Integer capacity,
-            @RequestParam Long instructorId) {
+            @RequestParam(required = false) Long instructorId,
+            HttpServletRequest request) {
+
+        boolean allowed = workshopService.canEdit(
+                workshopId,
+                request.getRemoteUser(),
+                request.isUserInRole("ADMIN")
+        );
+
+        if (!allowed) {
+            throw new AccessDeniedException(
+                    "You are not allowed to edit this workshop."
+            );
+        }
 
         try {
+            if (request.isUserInRole("INSTRUCTOR")) {
+                Instructor instructor = getLoggedInInstructor(request);
+                instructorId = instructor.getId();
+            }
+
             workshopService.update(
                     workshopId, title, category, price, capacity, instructorId
             );
+
             return "redirect:/workshops";
+
         } catch (IllegalArgumentException exception) {
             return "redirect:/workshops?errorMessage="
                     + URLEncoder.encode(exception.getMessage(), StandardCharsets.UTF_8);
         }
     }
 
+    @PreAuthorize("hasRole('ADMIN')")
     @PostMapping("/workshops/delete/{id}")
     public String deleteWorkshop(@PathVariable Long id) {
         workshopService.deleteById(id);
         return "redirect:/workshops";
+    }
+
+    private Instructor getLoggedInInstructor(HttpServletRequest request) {
+        return instructorRepository.findByUsername(request.getRemoteUser())
+                .orElseThrow(() ->
+                        new IllegalArgumentException("Instructor account not found"));
     }
 }

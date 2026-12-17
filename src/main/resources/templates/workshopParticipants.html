@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <title>Workshop Participants</title>
+    <style>
+        body {
+            width: 900px;
+            margin: auto;
+            font-family: Arial, sans-serif;
+        }
+
+        h1 {
+            color: #333;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 20px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+
+        th {
+            background-color: #f2f2f2;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <p>
+        Logged in as:
+        <strong sec:authentication="name"></strong>
+    </p>
+
+    <form th:action="@{/logout}" method="post">
+        <button type="submit">Logout</button>
+    </form>
+</div>
+
+<h1>Workshop Participants</h1>
+
+<h2 th:text="${workshop.title}"></h2>
+
+<p>
+    Category:
+    <span th:text="${workshop.category}"></span>
+</p>
+
+<a th:href="@{/my-workshops}">Back to My Workshops</a>
+
+<div th:if="${#lists.isEmpty(participants)}">
+    <p>There are no participants registered for this workshop yet.</p>
+</div>
+
+<table th:unless="${#lists.isEmpty(participants)}">
+    <thead>
+    <tr>
+        <th>Participant Name</th>
+        <th>E-mail</th>
+        <th>Number of Seats</th>
+        <th>Username</th>
+    </tr>
+    </thead>
+
+    <tbody>
+    <tr th:each="participant : ${participants}">
+        <td th:text="${participant.participantName}"></td>
+        <td th:text="${participant.participantEmail}"></td>
+        <td th:text="${participant.numberOfSeats}"></td>
+        <td th:text="${participant.username}"></td>
+    </tr>
+    </tbody>
+</table>
+
+</body>
+</html>

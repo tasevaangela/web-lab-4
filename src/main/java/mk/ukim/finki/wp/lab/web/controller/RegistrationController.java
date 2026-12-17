@@ -26,13 +26,15 @@ public class RegistrationController {
             @RequestParam String participantEmail,
             @RequestParam Integer numSeats,
             HttpServletRequest request,
-            @RequestHeader("User-Agent") String userAgent,
+            @RequestHeader(value = "User-Agent", required = false) String userAgent,
             Model model) {
 
         String clientIp = request.getRemoteAddr();
+        String username = request.getRemoteUser();
 
         try {
             Registration registration = registrationService.register(
+                    username,
                     workshopTitle,
                     participantName,
                     participantEmail,
@@ -46,11 +48,12 @@ public class RegistrationController {
             return "registrationConfirmation";
 
         } catch (IllegalArgumentException exception) {
+            String message = exception.getMessage() != null
+                    ? exception.getMessage()
+                    : "Invalid registration details";
+
             return "redirect:/workshops?errorMessage="
-                    + URLEncoder.encode(
-                            exception.getMessage(),
-                            StandardCharsets.UTF_8
-                    );
+                    + URLEncoder.encode(message, StandardCharsets.UTF_8);
         }
     }
 }

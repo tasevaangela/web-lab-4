@@ -24,49 +24,22 @@ public class DataHolder {
     @PostConstruct
     public void init() {
 
-        if (instructorRepository.count() == 0) {
+        Instructor john = findOrCreateInstructor(
+                "John", "Smith", "john@gmail.com",
+                "Java Programming", "john.smith"
+        );
 
-            Instructor instructor1 = new Instructor();
-            instructor1.setName("John");
-            instructor1.setSurname("Smith");
-            instructor1.setEmail("john@gmail.com");
-            instructor1.setExpertise("Java Programming");
+        Instructor emily = findOrCreateInstructor(
+                "Emily", "Johnson", "emily@gmail.com",
+                "Web Development", "emily.johnson"
+        );
 
-            Instructor instructor2 = new Instructor();
-            instructor2.setName("Emily");
-            instructor2.setSurname("Johnson");
-            instructor2.setEmail("emily@gmail.com");
-            instructor2.setExpertise("Web Development");
-
-            Instructor instructor3 = new Instructor();
-            instructor3.setName("David");
-            instructor3.setSurname("Brown");
-            instructor3.setEmail("david@gmail.com");
-            instructor3.setExpertise("Databases");
-
-            instructorRepository.save(instructor1);
-            instructorRepository.save(instructor2);
-            instructorRepository.save(instructor3);
-        }
+        Instructor david = findOrCreateInstructor(
+                "David", "Brown", "david@gmail.com",
+                "Databases", "david.brown"
+        );
 
         if (workshopRepository.count() == 0) {
-
-            List<Instructor> instructors = instructorRepository.findAll();
-
-            Instructor john = instructors.stream()
-                    .filter(i -> i.getEmail().equals("john@gmail.com"))
-                    .findFirst()
-                    .orElseThrow();
-
-            Instructor emily = instructors.stream()
-                    .filter(i -> i.getEmail().equals("emily@gmail.com"))
-                    .findFirst()
-                    .orElseThrow();
-
-            Instructor david = instructors.stream()
-                    .filter(i -> i.getEmail().equals("david@gmail.com"))
-                    .findFirst()
-                    .orElseThrow();
 
             Workshop w1 = new Workshop(null, "Java Basics", "Programming", 250, 20, john);
             Workshop w2 = new Workshop(null, "Spring Boot", "Programming", 350, 15, john);
@@ -79,16 +52,32 @@ public class DataHolder {
             Workshop w9 = new Workshop(null, "Cloud Computing", "Cloud", 400, 0, david);
             Workshop w10 = new Workshop(null, "Cybersecurity Basics", "Security", 320, 14, david);
 
-            workshopRepository.save(w1);
-            workshopRepository.save(w2);
-            workshopRepository.save(w3);
-            workshopRepository.save(w4);
-            workshopRepository.save(w5);
-            workshopRepository.save(w6);
-            workshopRepository.save(w7);
-            workshopRepository.save(w8);
-            workshopRepository.save(w9);
-            workshopRepository.save(w10);
+            workshopRepository.saveAll(List.of(
+                    w1, w2, w3, w4, w5,
+                    w6, w7, w8, w9, w10
+            ));
         }
+    }
+
+    private Instructor findOrCreateInstructor(
+            String name,
+            String surname,
+            String email,
+            String expertise,
+            String username) {
+
+        Instructor instructor = instructorRepository.findByUsername(username)
+                .orElseGet(() -> instructorRepository.findAll().stream()
+                        .filter(i -> i.getEmail().equals(email))
+                        .findFirst()
+                        .orElseGet(Instructor::new));
+
+        instructor.setName(name);
+        instructor.setSurname(surname);
+        instructor.setEmail(email);
+        instructor.setExpertise(expertise);
+        instructor.setUsername(username);
+
+        return instructorRepository.save(instructor);
     }
 }

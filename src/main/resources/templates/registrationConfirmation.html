@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title>Workshop Registration - Confirmation</title>
@@ -37,11 +38,46 @@
         tr:nth-child(even) {
             background-color: #f2f2f2;
         }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .header-actions form {
+            margin: 0;
+        }
     </style>
 </head>
 <body>
 <section>
     <header>
+        <div class="header-actions">
+            <div sec:authorize="isAnonymous()">
+                <a th:href="@{/login}">Најава</a>
+            </div>
+
+            <div sec:authorize="isAuthenticated()">
+                <span>Најавен: <strong sec:authentication="name"></strong></span>
+
+                <span sec:authorize="hasRole('ADMIN')"> (ADMIN)</span>
+                <span sec:authorize="hasRole('INSTRUCTOR')"> (INSTRUCTOR)</span>
+                <span sec:authorize="hasRole('USER')"> (USER)</span>
+
+                <a sec:authorize="hasRole('USER')"
+                   th:href="@{/my-registrations}">Мои регистрации</a>
+
+                <a sec:authorize="hasRole('INSTRUCTOR')"
+                   th:href="@{/my-workshops}">Мои работилници</a>
+
+                <form th:action="@{/logout}" method="post">
+                    <button type="submit">Одјава</button>
+                </form>
+            </div>
+        </div>
+
         <h1>Workshop Registration - Confirmation</h1>
     </header>
 

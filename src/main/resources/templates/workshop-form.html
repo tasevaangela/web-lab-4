@@ -1,5 +1,6 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8">
     <title>Workshop Form</title>
@@ -24,9 +25,46 @@
             margin-top: 20px;
             padding: 8px 15px;
         }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .header-actions form {
+            margin: 0;
+        }
     </style>
 </head>
 <body>
+
+<header>
+    <div class="header-actions">
+        <div sec:authorize="isAnonymous()">
+            <a th:href="@{/login}">Најава</a>
+        </div>
+
+        <div sec:authorize="isAuthenticated()">
+            <span>Најавен: <strong sec:authentication="name"></strong></span>
+
+            <span sec:authorize="hasRole('ADMIN')"> (ADMIN)</span>
+            <span sec:authorize="hasRole('INSTRUCTOR')"> (INSTRUCTOR)</span>
+            <span sec:authorize="hasRole('USER')"> (USER)</span>
+
+            <a sec:authorize="hasRole('USER')"
+               th:href="@{/my-registrations}">Мои регистрации</a>
+
+            <a sec:authorize="hasRole('INSTRUCTOR')"
+               th:href="@{/my-workshops}">Мои работилници</a>
+
+            <form th:action="@{/logout}" method="post">
+                <button type="submit">Одјава</button>
+            </form>
+        </div>
+    </div>
+</header>
 
 <h1 th:text="${workshop != null ? 'Edit Workshop' : 'Add Workshop'}">
     Workshop Form
@@ -59,16 +97,25 @@
            th:value="${workshop != null ? workshop.capacity : ''}"
            required>
 
-    <label>Instructor:</label>
-    <select name="instructorId" required>
-        <option value="">Select instructor</option>
+    <!-- ADMIN chooses the instructor -->
+    <div sec:authorize="hasRole('ADMIN')">
+        <label>Instructor:</label>
+        <select name="instructorId" required>
+            <option value="">Select instructor</option>
 
-        <option th:each="instructor : ${instructors}"
-                th:value="${instructor.id}"
-                th:text="${instructor.name + ' ' + instructor.surname}"
-                th:selected="${workshop != null and workshop.instructor.id == instructor.id}">
-        </option>
-    </select>
+            <option th:each="instructor : ${instructors}"
+                    th:value="${instructor.id}"
+                    th:text="${instructor.name + ' ' + instructor.surname}"
+                    th:selected="${workshop != null and workshop.instructor.id == instructor.id}">
+            </option>
+        </select>
+    </div>
+
+    <!-- INSTRUCTOR can only use their own account -->
+    <div sec:authorize="hasRole('INSTRUCTOR')">
+        <label>Instructor:</label>
+        <p th:text="${currentInstructor.name + ' ' + currentInstructor.surname}"></p>
+    </div>
 
     <br>
     <button type="submit">Save Workshop</button>
